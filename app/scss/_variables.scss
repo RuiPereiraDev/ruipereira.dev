@@ -3,6 +3,10 @@ $primary: #c33131;
 $body-text-color: #efefef;
 $body-background-color: #14151a;
 
+$text-muted: #a6a9b6;
+$border-subtle: rgba(239, 239, 239, 0.12);
+$surface-subtle: rgba(239, 239, 239, 0.06);
+
 $link-color: #efefef;
 $link-decoration: none;
 $link-hover-color: $primary;
@@ -19,6 +23,10 @@ $screen-xxl-min: 1400px;
 
   --body-text-color: #{$body-text-color};
   --body-background-color: #{$body-background-color};
+
+  --text-muted: #{$text-muted};
+  --border-subtle: #{$border-subtle};
+  --surface-subtle: #{$surface-subtle};
 
   --link-color: #{$link-color};
   --link-decoration: #{$link-decoration};
