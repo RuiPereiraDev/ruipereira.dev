@@ -1,8 +1,10 @@
+import {defineNuxtConfig} from 'nuxt/config'
+
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
     css: ['~/scss/main.scss'],
     telemetry: false,
-    compatibilityDate: '2025-01-01',
+    compatibilityDate: 'latest',
     modules: ['@nuxt/devtools', '@nuxt/image'],
     app: {
         pageTransition: {
