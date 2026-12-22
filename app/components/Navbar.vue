@@ -1,16 +1,12 @@
-<script setup lang="ts">
-
-</script>
-
 <template>
-  <nav class="navbar">
+  <nav class="navbar" aria-label="Primary">
     <div class="navbar-brand">
       <NuxtLink to="/">> ruipereira.dev</NuxtLink>
     </div>
 
     <div class="navbar-right">
       <NuxtLink to="/about">About</NuxtLink>
-      <span class="separator">//</span>
+      <span class="separator" aria-hidden="true">//</span>
       <NuxtLink to="/projects">Projects</NuxtLink>
     </div>
   </nav>
@@ -20,7 +16,7 @@
 @use '~/scss/mixins';
 
 .navbar {
-  width: 100vw;
+  width: 100%;
   z-index: 1;
 
   display: flex;
@@ -44,7 +40,8 @@
     flex-direction: row;
   }
 
-  a.router-link-active {
+  .navbar-brand a.router-link-exact-active,
+  .navbar-right a.router-link-active {
     color: var(--link-hover-color);
   }
 
@@ -53,11 +50,11 @@
   }
 
   @include mixins.lg {
-    width: 75vw;
+    width: 75%;
     margin: auto;
 
     @include mixins.xxl {
-      width: 60vw;
+      width: 60%;
     }
   }
 }

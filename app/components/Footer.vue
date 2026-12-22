@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const year = new Date().getFullYear()
+const year = useState('currentYear', () => new Date().getUTCFullYear())
 </script>
 
 <template>

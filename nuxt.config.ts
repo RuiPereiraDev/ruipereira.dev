@@ -4,8 +4,8 @@ import {defineNuxtConfig} from 'nuxt/config'
 export default defineNuxtConfig({
     css: ['~/scss/main.scss'],
     telemetry: false,
-    compatibilityDate: 'latest',
-    modules: ['@nuxt/devtools', '@nuxt/image'],
+    compatibilityDate: '2026-12-22',
+    devtools: { enabled: true },
     app: {
         pageTransition: {
             name: 'page',
@@ -13,6 +13,7 @@ export default defineNuxtConfig({
         }
     },
     runtimeConfig: {
+        githubToken: '',
         guildID: '217018114083127296',
         plugins: {
             SimpleScore: {

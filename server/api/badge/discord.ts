@@ -1,16 +1,16 @@
 import { cachedDiscordCount, defineBadgeEventHandler } from '~~/server/utils/badges'
 import { formatMetric } from '~~/server/utils/formatter'
-import { badgen } from 'badgen'
 
 export default defineBadgeEventHandler(async (event) => {
-    const guildID: string = useRuntimeConfig(event).guildID
-
-    let online = 0
-    if (guildID !== undefined) {
-        online = await cachedDiscordCount(event, guildID).catch(() => -1)
+    const guildID = useRuntimeConfig(event).guildID
+    if (!guildID) {
+        return { status: 'error', color: 'red', noCache: true }
     }
 
-    return badgen({
-        label: 'discord', status: `${formatMetric(online)} online`, color: (online < 0) ? 'red' : 'green'
-    })
-})
+    try {
+        const online = await cachedDiscordCount(event, guildID)
+        return { status: `${formatMetric(online)} online`, color: 'green' }
+    } catch {
+        return { status: 'error', color: 'red', noCache: true }
+    }
+}, { label: 'discord', maxAge: 60 * 10 })

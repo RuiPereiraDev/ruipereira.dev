@@ -1,37 +1,21 @@
 import {
-    cachedGitHubDownloads,
-    cachedHangarDownloads,
-    cachedModrinthDownloads,
-    cachedSpigotDownloads,
-    defineBadgeEventHandler
+    collectPluginDownloads,
+    defineBadgeEventHandler,
+    getPluginsConfig,
+    sumSettled
 } from '~~/server/utils/badges'
 import { formatMetric } from '~~/server/utils/formatter'
-import { badgen } from 'badgen'
 
 export default defineBadgeEventHandler(async (event) => {
-    const plugins: Record<string, any> = useRuntimeConfig(event).plugins
+    const plugins = getPluginsConfig(event)
+    const requests = Object.values(plugins).flatMap(pluginConfig =>
+        collectPluginDownloads(event, pluginConfig)
+    )
+    const { total, succeeded, attempted } = await sumSettled(requests)
 
-    let downloads = 0
-
-    const requests: Promise<number>[] = []
-    for (const plugin in plugins) {
-        const pluginConfig = plugins[plugin]
-        if (pluginConfig.spigotID !== undefined) {
-            requests.push(cachedSpigotDownloads(event, pluginConfig.spigotID).then(result => downloads += result))
-        }
-        if (pluginConfig.hangarID !== undefined) {
-            requests.push(cachedHangarDownloads(event, pluginConfig.hangarID).then(result => downloads += result))
-        }
-        if (pluginConfig.modrinthID !== undefined) {
-            requests.push(cachedModrinthDownloads(event, pluginConfig.modrinthID).then(result => downloads += result))
-        }
-        if (pluginConfig.githubRepo !== undefined) {
-            requests.push(cachedGitHubDownloads(event, pluginConfig.githubRepo).then(result => downloads += result))
-        }
+    if (attempted > 0 && succeeded === 0) {
+        return { status: 'error', color: 'red', noCache: true }
     }
-    await Promise.allSettled(requests)
 
-    return badgen({
-        label: 'downloads', status: formatMetric(downloads), color: 'blue'
-    })
-})
+    return { status: formatMetric(total), color: 'blue' }
+}, { label: 'downloads', maxAge: 60 * 60 })

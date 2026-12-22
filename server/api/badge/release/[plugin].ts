@@ -1,23 +1,23 @@
-import { cachedGitHubRelease, defineBadgeEventHandler } from '~~/server/utils/badges'
-import { badgen } from 'badgen'
+import {
+    cachedGitHubRelease,
+    defineBadgeEventHandler,
+    getPluginConfig
+} from '~~/server/utils/badges'
 
 export default defineBadgeEventHandler(async (event) => {
-    const plugins: Record<string, any> = useRuntimeConfig(event).plugins
-
-    const plugin = getRouterParam(event, 'plugin')
-    if (plugin === undefined || !(plugin in plugins)) {
-        setResponseStatus(event, 400)
-        return badgen({
-            label: 'release', status: 'invalid', color: 'red'
-        })
+    const pluginConfig = getPluginConfig(event)
+    if (!pluginConfig) {
+        return { status: 'invalid', color: 'red', statusCode: 400, noCache: true }
     }
 
-    let release = 'unknown'
-    if (plugins[plugin].githubRepo) {
-        release = await cachedGitHubRelease(event, plugins[plugin].githubRepo).catch(() => 'error')
+    if (!pluginConfig.githubRepo) {
+        return { status: 'unknown', color: 'blue', noCache: true }
     }
 
-    return badgen({
-        label: 'release', status: release, color: (release == 'error') ? 'red' : 'blue'
-    })
-})
+    try {
+        const release = await cachedGitHubRelease(event, pluginConfig.githubRepo)
+        return { status: release, color: 'blue' }
+    } catch {
+        return { status: 'error', color: 'red', noCache: true }
+    }
+}, { label: 'release', maxAge: 60 * 60 })

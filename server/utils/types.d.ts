@@ -1,3 +1,11 @@
+interface PluginConfig {
+    bStats?: number[]
+    spigotID?: number
+    hangarID?: string
+    modrinthID?: string
+    githubRepo?: string
+}
+
 interface SpigotStats {
     downloads: string
 }
@@ -23,7 +31,8 @@ interface GitHubAsset {
 }
 
 interface GitHubRelease {
-    name: string
+    name?: string | null
+    tag_name: string
     assets: GitHubAsset[]
 }
 
