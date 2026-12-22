@@ -9,7 +9,7 @@ definePageMeta({
     <div class="about">
       <h1>About</h1>
       <div class="desc">
-        <NuxtImg src="/assets/img/avatar.svg" width="138" height="138"/>
+        <img src="/assets/img/avatar.svg" alt="Rui Pereira" width="138" height="138"/>
         <div>Hello there! I'm Rui Pereira, a passionate Full-Stack Developer with a flair for crafting digital wonders. Born on November 20, 1999, I have always been captivated by the art of programming, which I embarked on at a remarkably young age. My initial curiosity was sparked by the fascination of exploring Minecraft servers, and before long, I was immersed in the world of coding, igniting a lifelong passion for software development.</div>
       </div>
     </div>

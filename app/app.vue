@@ -13,37 +13,25 @@ const pageDescription = () => {
   return description ? `${description}` : 'Full-Stack Developer'
 }
 
-const setSeoMeta = () => {
-  const useSeoMeta = route.meta.useSeoMeta
-  return useSeoMeta !== undefined ? useSeoMeta : true
-}
+const includeSeoMeta = () => route.meta.useSeoMeta !== false
 
 useSeoMeta({
   title: pageTitle,
-  description: pageDescription
+  description: pageDescription,
+  ogTitle: () => (includeSeoMeta() ? pageTitle() : undefined),
+  ogDescription: () => (includeSeoMeta() ? pageDescription() : undefined),
+  ogImage: () => (includeSeoMeta() ? 'https://ruipereira.dev/assets/img/avatar.png' : undefined),
+  ogUrl: () => (includeSeoMeta() ? `https://ruipereira.dev${route.path}` : undefined),
+  ogType: () => (includeSeoMeta() ? 'website' : undefined)
 })
-
-if (setSeoMeta()) {
-  useSeoMeta({
-    ogTitle: pageTitle,
-    ogDescription: pageDescription,
-    ogImage: 'https://ruipereira.dev/assets/img/avatar.png',
-    ogUrl: 'https://ruipereira.dev',
-    ogType: 'website',
-    twitterTitle: pageTitle,
-    twitterDescription: pageDescription,
-    twitterImage: 'https://ruipereira.dev/assets/img/avatar.png',
-    twitterCard: 'summary'
-  })
-}
 
 useHead({
   htmlAttrs: {
     lang: 'en'
   },
   link: [
-    {rel: 'shortcut icon', href: '/favicon.ico', type: 'image/x-icon'},
-    {rel: 'icon', href: '/favicon.ico', type: 'image/x-icon'}
+    { rel: 'shortcut icon', href: '/favicon.ico', type: 'image/x-icon' },
+    { rel: 'icon', href: '/favicon.ico', type: 'image/x-icon' }
   ]
 })
 </script>
@@ -56,7 +44,7 @@ useHead({
 
 <style lang="scss">
 .page-leave-active {
-  transition: all 0.4s;
+  transition: opacity 0.4s, filter 0.4s;
 }
 
 .page-leave-to {
@@ -65,24 +53,7 @@ useHead({
 }
 
 .page-enter-active {
-  animation-duration: 1s;
-  animation-fill-mode: both;
-  opacity: 0;
-}
-
-.page-enter-to {
-  animation-name: fadeInUp;
-}
-
-@keyframes fadeOutLeft {
-  from {
-    opacity: 1;
-  }
-
-  to {
-    opacity: 0;
-    transform: translate3d(-100%, 0, 0);
-  }
+  animation: fadeInUp 1s both;
 }
 
 @keyframes fadeInUp {
@@ -94,6 +65,14 @@ useHead({
   to {
     opacity: 1;
     transform: translate3d(0, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-leave-active,
+  .page-enter-active {
+    transition: none;
+    animation: none;
   }
 }
 </style>

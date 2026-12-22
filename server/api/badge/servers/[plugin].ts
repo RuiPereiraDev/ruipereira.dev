@@ -1,27 +1,24 @@
-import { cachedBStatsServers, defineBadgeEventHandler } from '~~/server/utils/badges'
+import {
+    cachedBStatsServers,
+    collectPluginBStats,
+    defineBadgeEventHandler,
+    getPluginConfig,
+    sumSettled
+} from '~~/server/utils/badges'
 import { formatMetric } from '~~/server/utils/formatter'
-import { badgen } from 'badgen'
 
 export default defineBadgeEventHandler(async (event) => {
-    const plugins: Record<string, any> = useRuntimeConfig(event).plugins
-
-    const plugin = getRouterParam(event, 'plugin')
-    if (plugin === undefined || !(plugin in plugins)) {
-        setResponseStatus(event, 400)
-        return badgen({
-            label: 'servers', status: 'invalid', color: 'red'
-        })
+    const pluginConfig = getPluginConfig(event)
+    if (!pluginConfig) {
+        return { status: 'invalid', color: 'red', statusCode: 400, noCache: true }
     }
 
-    let servers = 0
+    const requests = collectPluginBStats(event, pluginConfig, cachedBStatsServers)
+    const { total, succeeded, attempted } = await sumSettled(requests)
 
-    const requests: Promise<number>[] = []
-    for (const bStatsID of plugins[plugin].bStats) {
-        requests.push(cachedBStatsServers(event, bStatsID).then(result => servers += result))
+    if (attempted > 0 && succeeded === 0) {
+        return { status: 'error', color: 'red', noCache: true }
     }
-    await Promise.allSettled(requests)
 
-    return badgen({
-        label: 'servers', status: formatMetric(servers), color: 'blue'
-    })
-})
+    return { status: formatMetric(total), color: 'blue' }
+}, { label: 'servers', maxAge: 60 * 30 })
